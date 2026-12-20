@@ -23,7 +23,14 @@ class DelayedFailedX1Boost(X1Boost):
 
 @pytest.mark.parametrize(
     ("low_word", "high_word", "expected"),
-    [(0, 46205, -19331), (6811, 0, 0)],
+    [
+        (0, 46205, -19331),
+        (6811, 0, 0),
+        # The inverter reports 0xFFFF (-1 W) when it is not exporting.
+        # Register 72 is not part of this model's grid-power value.
+        (0x1234, 0xFFFF, -1),
+        (0xFFFF, 3500, 3500),
+    ],
 )
 def test_smart_g2_exported_power_register(
     low_word, high_word, expected
