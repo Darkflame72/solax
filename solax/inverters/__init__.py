@@ -7,6 +7,7 @@ from .x1_lite_lv import X1LiteLV
 from .x1_mini import X1Mini
 from .x1_mini_v34 import X1MiniV34
 from .x1_smart import X1Smart
+from .x1_smart_g2 import X1SmartG2
 from .x3 import X3
 from .x3_evc import X3EVC
 from .x3_hybrid_g4 import X3HybridG4
@@ -22,6 +23,7 @@ __all__ = [
     "X1Mini",
     "X1MiniV34",
     "X1Smart",
+    "X1SmartG2",
     "X1LiteLV",
     "X3V34",
     "X3HybridG4",

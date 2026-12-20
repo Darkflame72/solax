@@ -445,6 +445,26 @@ X1_MINI_G4_VALUES = {
     "Total Import Energy": 0.0,
 }
 
+X1_SMART_G2_VALUES = {
+    "AC Voltage": 238.1,
+    "AC Output Current": 36.4,
+    "AC Output Power": 8386.0,
+    "PV1 Voltage": 282.7,
+    "PV2 Voltage": 307.5,
+    "PV1 Current": 14.0,
+    "PV2 Current": 15.2,
+    "PV1 Power": 3962.0,
+    "PV2 Power": 4686.0,
+    "PV3 Voltage": 0.0,
+    "PV3 Power": 0.0,
+    "AC Frequency": 50.08,
+    "Total Generated Energy": 3176.9,
+    "Today's Generated Energy": 29.3,
+    "Exported Power": 5384.0,
+    "Total Export Energy": 2419.21,
+    "Total Import Energy": 976.59,
+}
+
 X1_SMART_FW_V3_VALUES = {
     "Network Voltage": 242.6,
     "Output Current": 2.0,
