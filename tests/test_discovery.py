@@ -6,7 +6,7 @@ import solax
 from solax import InverterResponse
 from solax.discovery import REGISTRY, DiscoveryError
 from solax.inverter import InverterError
-from solax.inverters import X1Boost
+from solax.inverters import X1Boost, X1G4Series, X1SmartG2
 
 
 class DelayedX1Boost(X1Boost):
@@ -19,6 +19,20 @@ class DelayedFailedX1Boost(X1Boost):
     async def make_request(self) -> InverterResponse:
         await asyncio.sleep(5)
         raise InverterError
+
+
+def test_smart_g2_sensor_ids():
+    sensors = X1SmartG2.sensor_map()
+    assert sensors["PV1 Power"][0] == 13
+    assert sensors["Total PV Power"][0] == 100
+    assert len({idx for idx, _ in sensors.values()}) == len(sensors)
+
+
+@pytest.mark.parametrize("model", [X1G4Series, X1SmartG2])
+def test_unique_gen4_model_match(model):
+    """Home Assistant saves the first registered isinstance match."""
+    inverter = model.build_all_variants("localhost", 80)[0]
+    assert {cls for cls in REGISTRY if isinstance(inverter, cls)} == {model}
 
 
 @pytest.mark.asyncio

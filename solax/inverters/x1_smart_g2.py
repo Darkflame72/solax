@@ -1,11 +1,11 @@
 import voluptuous as vol
 
-from solax.inverters.x1_g4_series import X1G4Series
+from solax.inverters.x1_g4_series import _X1G4Base
 from solax.units import Units
 from solax.utils import div10
 
 
-class X1SmartG2(X1G4Series):
+class X1SmartG2(_X1G4Base):
     """X1-SMART-G2 (type 26) using the Gen4 local API data layout.
 
     The inherited AC, MPPT1/2, and energy indexes have been checked against
@@ -41,6 +41,15 @@ class X1SmartG2(X1G4Series):
             "Inverter Temperature": (24, Units.C),
             "Power Factor": (84, Units.PERCENT),
         }
+
+    @classmethod
+    def sensor_map(cls):
+        sensors = super().sensor_map()
+        # Home Assistant uses the index as the entity ID suffix. Reserve 100
+        # for the derived total, outside the 0-99 data slots (PV1 owns 13).
+        _, measurement = sensors["Total PV Power"]
+        sensors["Total PV Power"] = (100, measurement)
+        return sensors
 
     @classmethod
     def _decode_run_mode(cls, run_mode):

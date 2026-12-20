@@ -7,33 +7,8 @@ from solax.units import DailyTotal, Total, Units
 from solax.utils import div10, div100, pack_u16, to_signed
 
 
-class X1G4Series(Inverter):
-    """
-    Tested with
-    X1-Boost gen 4 with Pocket WiFi 3.009.03
-    and
-    X1-Mini gen 4 WIFI+LAN 1.001.20
-
-    Includes X-Forwarded-For for direct LAN API access
-    """
-
-    # pylint: disable=duplicate-code
-    _schema = vol.Schema(
-        {
-            vol.Required("type", "type"): vol.All(int, vol.Any(18, 22)),
-            vol.Required(
-                "sn",
-            ): str,
-            vol.Required("ver"): str,
-            vol.Required("data"): vol.Schema(
-                vol.All([vol.Coerce(float)], vol.Length(min=100, max=100))
-            ),
-            vol.Required("information"): vol.Schema(
-                vol.All(vol.Length(min=10, max=10))
-            ),
-        },
-        extra=vol.REMOVE_EXTRA,
-    )
+class _X1G4Base(Inverter):
+    """Shared Gen4 protocol. Only concrete sibling models are registered."""
 
     @classmethod
     def response_decoder(cls):
@@ -70,3 +45,32 @@ class X1G4Series(Inverter):
                 {"X-Forwarded-For": "5.8.8.8"}
             )
         return versions
+
+
+class X1G4Series(_X1G4Base):
+    """
+    Tested with
+    X1-Boost gen 4 with Pocket WiFi 3.009.03
+    and
+    X1-Mini gen 4 WIFI+LAN 1.001.20
+
+    Includes X-Forwarded-For for direct LAN API access
+    """
+
+    # pylint: disable=duplicate-code
+    _schema = vol.Schema(
+        {
+            vol.Required("type", "type"): vol.All(int, vol.Any(18, 22)),
+            vol.Required(
+                "sn",
+            ): str,
+            vol.Required("ver"): str,
+            vol.Required("data"): vol.Schema(
+                vol.All([vol.Coerce(float)], vol.Length(min=100, max=100))
+            ),
+            vol.Required("information"): vol.Schema(
+                vol.All(vol.Length(min=10, max=10))
+            ),
+        },
+        extra=vol.REMOVE_EXTRA,
+    )
