@@ -35,7 +35,7 @@ class X1SmartG2(X1G4Series):
             **super().response_decoder(),
             "PV3 Voltage": (6, Units.V, div10),
             "PV3 Power": (15, Units.W),
-            "Total PV Power": (((13, 14, 15), sum), Units.W),
+            "Total PV Power": (((13, 14, 15), cls._sum_values), Units.W),
             "Run Mode": (10, Units.NONE, cls._decode_run_mode),
             "Rated Power": (22, Units.W),
             "Inverter Temperature": (24, Units.C),
@@ -52,3 +52,7 @@ class X1SmartG2(X1G4Series):
             4: "Permanent Fault",
             5: "Update",
         }.get(run_mode)
+
+    @staticmethod
+    def _sum_values(*values):
+        return sum(values)
