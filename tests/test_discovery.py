@@ -22,14 +22,13 @@ class DelayedFailedX1Boost(X1Boost):
 
 
 @pytest.mark.parametrize(
-    ("low_word", "high_word", "expected"),
+    ("grid_power", "following_register", "expected"),
     [
-        (0, 46205, -19331),
-        (6811, 0, 0),
-        # The inverter reports 0xFFFF (-1 W) when it is not exporting.
-        # Register 72 is not part of this model's grid-power value.
-        (0x1234, 0xFFFF, -1),
-        (0xFFFF, 3500, 3500),
+        (46205, 0, -19331),
+        (0, 6811, 0),
+        # 0xFFFF (-1 W) is the no-export/import-only marker.
+        (0xFFFF, 0x1234, -1),
+        (3500, 0xFFFF, 3500),
     ],
 )
 def test_smart_g2_exported_power_register(
@@ -37,10 +36,18 @@ def test_smart_g2_exported_power_register(
 ):
     inverter = X1SmartG2.build_all_variants("localhost", 80)[0]
     data = [0] * 100
-    data[72] = low_word
-    data[73] = high_word
+    data[72] = grid_power
+    data[73] = following_register
     decoded = inverter.response_parser.map_response(data)
     assert decoded["Exported Power"] == expected
+
+
+def test_smart_g2_exported_power_matches_captured_response():
+    from tests.samples.responses import X1_SMART_G2_RESPONSE
+
+    inverter = X1SmartG2.build_all_variants("localhost", 80)[0]
+    decoded = inverter.response_parser.map_response(X1_SMART_G2_RESPONSE["Data"])
+    assert decoded["Exported Power"] == 5384
 
 
 def test_smart_g2_sensor_ids():

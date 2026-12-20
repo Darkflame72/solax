@@ -33,9 +33,10 @@ class X1SmartG2(_X1G4Base):
     def response_decoder(cls):
         return {
             **super().response_decoder(),
-            # Type 26 stores grid power in the second register as a signed
-            # 16-bit value. The preceding register is not its high word.
-            "Exported Power": (73, Units.W, to_signed),
+            # Type 26 stores grid power as a signed 16-bit value at index 72.
+            # Index 73 is not its high word; the sample response has 5384 W
+            # at 72 and zero at 73 while exporting.
+            "Exported Power": (72, Units.W, to_signed),
             "PV3 Voltage": (6, Units.V, div10),
             "PV3 Power": (15, Units.W),
             "Total PV Power": (((13, 14, 15), cls._sum_values), Units.W),
