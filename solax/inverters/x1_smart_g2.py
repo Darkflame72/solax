@@ -6,7 +6,13 @@ from solax.utils import div10
 
 
 class X1SmartG2(X1G4Series):
-    """X1-SMART-G2 (type 26) using the Gen4 local API data layout."""
+    """X1-SMART-G2 (type 26) using the Gen4 local API data layout.
+
+    The inherited AC, MPPT1/2, and energy indexes have been checked against
+    this inverter's SolaX Cloud live data and daily inverter report. MPPT3
+    voltage and power use the additional type-26 indexes. Cloud confirms an
+    MPPT3 current value, but its local API index is not yet identified.
+    """
 
     _schema = vol.Schema(
         {
@@ -29,4 +35,18 @@ class X1SmartG2(X1G4Series):
             **super().response_decoder(),
             "PV3 Voltage": (6, Units.V, div10),
             "PV3 Power": (15, Units.W),
+            "Run Mode": (10, Units.NONE, cls._decode_run_mode),
+            "Rated Power": (22, Units.W),
+            "Inverter Temperature": (24, Units.C),
         }
+
+    @classmethod
+    def _decode_run_mode(cls, run_mode):
+        return {
+            0: "Wait",
+            1: "Check",
+            2: "Normal",
+            3: "Fault",
+            4: "Permanent Fault",
+            5: "Update",
+        }.get(run_mode)
