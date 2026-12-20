@@ -2,7 +2,7 @@ import voluptuous as vol
 
 from solax.inverters.x1_g4_series import _X1G4Base
 from solax.units import Units
-from solax.utils import div10
+from solax.utils import div10, to_signed
 
 
 class X1SmartG2(_X1G4Base):
@@ -33,6 +33,9 @@ class X1SmartG2(_X1G4Base):
     def response_decoder(cls):
         return {
             **super().response_decoder(),
+            # Type 26 stores grid power in the second register as a signed
+            # 16-bit value. The preceding register is not its high word.
+            "Exported Power": (73, Units.W, to_signed),
             "PV3 Voltage": (6, Units.V, div10),
             "PV3 Power": (15, Units.W),
             "Total PV Power": (((13, 14, 15), cls._sum_values), Units.W),

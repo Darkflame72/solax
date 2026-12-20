@@ -21,6 +21,21 @@ class DelayedFailedX1Boost(X1Boost):
         raise InverterError
 
 
+@pytest.mark.parametrize(
+    ("low_word", "high_word", "expected"),
+    [(0, 46205, -19331), (6811, 0, 0)],
+)
+def test_smart_g2_exported_power_register(
+    low_word, high_word, expected
+):
+    inverter = X1SmartG2.build_all_variants("localhost", 80)[0]
+    data = [0] * 100
+    data[72] = low_word
+    data[73] = high_word
+    decoded = inverter.response_parser.map_response(data)
+    assert decoded["Exported Power"] == expected
+
+
 def test_smart_g2_sensor_ids():
     sensors = X1SmartG2.sensor_map()
     assert sensors["PV1 Power"][0] == 13
